@@ -38,6 +38,15 @@ public enum ImageReferenceName {
         return String(canonical.split(separator: "/").first ?? "docker.io")
     }
 
+    /// Short name (`alpine:3.22`, `ghcr.io/x/y:1`) to pull a local image again, or `nil` when no registry has it
+    /// under that name. The runtime stores a pulled image with its registry host (`docker.io/library/alpine:3.22`)
+    /// and a local build under the tag it was given (`acdemo-api:latest`); an untagged image has no tag to pull.
+    public static func pullable(_ image: Image) -> String? {
+        let parts = image.reference.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)
+        guard parts.count == 2, isRegistryHost(parts[0]), let tag = image.tag else { return nil }
+        return "\(image.repository):\(tag)"
+    }
+
     /// Whether two references name the same image.
     public static func same(_ a: String, _ b: String) -> Bool { a == b || canonical(a) == canonical(b) }
 }

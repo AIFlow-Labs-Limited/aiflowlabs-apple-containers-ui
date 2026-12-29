@@ -34,6 +34,17 @@ import Testing
         #expect(ImageReferenceName.same("redis:7", "docker.io/library/redis:7"))
     }
 
+    /// The 1.7.1 recording lists pulled images with their registry host, local builds under the bare tag they were
+    /// given, and one image kept by digest only.
+    @Test func pullableLeavesOutLocalBuildsAndUntaggedImages() throws {
+        let images = try FixtureSet.cli171.images()
+        let leftOut = images.filter { ImageReferenceName.pullable($0) == nil }.map(\.repository)
+        #expect(leftOut.sorted() == ["acdemo-api", "kindest/node", "local/alpine-machine", "local/anima-smoke"])
+        let names = images.compactMap(ImageReferenceName.pullable)
+        #expect(names.contains("alpine:3.22"))
+        #expect(names.contains("ghcr.io/linuxcontainers/alpine:3.20"))
+    }
+
     @Test func volumeInUseMapping() async {
         let model = TestSupport.model()
         await model.containers.refresh()
