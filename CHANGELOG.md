@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- The Pull sheet no longer suggests local images that no registry has: build tags such as `acdemo-api:latest`, and
+  untagged images such as `kindest/node`, which were offered as `kindest/node:latest`.
+
 ## [0.2.0] - 2026-11-12
 
 ### Added

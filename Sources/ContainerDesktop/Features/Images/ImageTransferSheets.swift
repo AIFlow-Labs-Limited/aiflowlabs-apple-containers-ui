@@ -71,9 +71,9 @@ struct PullImageSheet: View {
     private var trimmed: String { reference.trimmingCharacters(in: .whitespaces) }
     private var problem: String? { trimmed.isEmpty ? nil : ResourceValidator.imageReference(trimmed) }
 
-    /// Recent pulls first, then repositories already present locally, filtered by what was typed.
+    /// Recent pulls first, then local images that came from a registry, filtered by what was typed.
     private var suggestions: [String] {
-        let local = model.images.items.map { "\($0.repository):\($0.tag ?? "latest")" }
+        let local = model.images.items.compactMap(ImageReferenceName.pullable)
         var seen = Set<String>()
         let all = (recents.values + local).filter { seen.insert($0).inserted }
         let q = trimmed.lowercased()
